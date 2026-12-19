@@ -17,7 +17,7 @@ export function AppShell() {
               </NavLink>
             </Button>
             <Button asChild size="sm">
-              <Link reloadDocument={false} to="/new">
+              <Link to="/new">
                 <PlusIcon data-icon="inline-start" />
                 New note
               </Link>
