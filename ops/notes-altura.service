@@ -1,0 +1,15 @@
+[Unit]
+Description=notes.altura
+Requires=notes-altura.socket
+After=notes-altura.socket
+
+[Service]
+WorkingDirectory=%h/.local/share/notes-altura/current
+Environment=NODE_ENV=production
+Environment=NOTES_DB=%h/.local/share/notes-altura/notes.db
+ExecStart=%h/.local/bin/node server/index.ts
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true

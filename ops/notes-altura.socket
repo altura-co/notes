@@ -1,0 +1,8 @@
+[Unit]
+Description=notes.altura loopback listener
+
+[Socket]
+ListenStream=127.0.0.1:4401
+
+[Install]
+WantedBy=sockets.target

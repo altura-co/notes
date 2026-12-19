@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { serve } from '@hono/node-server';
+import { createAdaptorServer } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import app from './app.ts';
 
@@ -13,6 +13,11 @@ if (existsSync(dist)) {
   app.get('/*', serveStatic({ path: resolve(dist, 'index.html') }));
 }
 
-serve({ fetch: app.fetch, hostname, port }, () => {
-  console.log(`notes.altura server on http://${hostname}:${port}`);
-});
+const server = createAdaptorServer({ fetch: app.fetch });
+if (process.env.LISTEN_PID === String(process.pid) && process.env.LISTEN_FDS === '1') {
+  server.listen({ fd: 3 });
+} else {
+  server.listen(port, hostname);
+}
+
+process.on('SIGTERM', () => server.close());
