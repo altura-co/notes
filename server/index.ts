@@ -14,5 +14,5 @@ if (existsSync(dist)) {
 }
 
 serve({ fetch: app.fetch, hostname, port }, () => {
-  console.log(`fastnote server on http://${hostname}:${port}`);
+  console.log(`notes.altura server on http://${hostname}:${port}`);
 });

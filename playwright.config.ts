@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const serverPort = 8793;
 const webPort = 8794;
-const database = `/tmp/fastnote-e2e-${process.pid}.db`;
+const database = `/tmp/notes-altura-e2e-${process.pid}.db`;
 
 export default defineConfig({
   fullyParallel: false,
@@ -13,7 +13,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'npx tsx server/index.ts',
-      env: { FASTNOTE_DB: database, PORT: String(serverPort) },
+      env: { NOTES_DB: database, PORT: String(serverPort) },
       reuseExistingServer: false,
       url: `http://127.0.0.1:${serverPort}/fate`,
       ignoreHTTPSErrors: true,

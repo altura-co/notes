@@ -1,4 +1,4 @@
-# fastnote
+# notes.altura
 
 Open `/new`, type, and it's saved. `/home` lists what you wrote.
 
@@ -11,6 +11,6 @@ npm test         # Playwright, against a throwaway database
 npm run build && npm start   # one server for the API and the built app
 ```
 
-Notes live in `data/fastnote.db` (SQLite). Set `FASTNOTE_DB` to move it, `PORT` and `HOST` to change where the server listens.
+Notes live in `data/notes.db` (SQLite). Set `NOTES_DB` to move it, `PORT` and `HOST` to change where the server listens.
 
 Data goes through [fate](https://fate.technology) over its native HTTP protocol: `server/views.ts` declares what a note exposes, `server/fate.ts` holds the three mutations, and `src/views.ts` is what each screen selects.

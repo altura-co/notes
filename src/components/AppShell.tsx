@@ -8,7 +8,7 @@ export function AppShell() {
       <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm">
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-5">
           <Link className="text-sm font-semibold tracking-tight" to="/home">
-            fastnote
+            notes.altura
           </Link>
           <nav className="flex items-center gap-1">
             <Button asChild size="sm" variant="ghost">

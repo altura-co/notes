@@ -5,7 +5,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import schema from './schema.ts';
 
-const file = resolve(process.env.FASTNOTE_DB ?? 'data/fastnote.db');
+const file = resolve(process.env.NOTES_DB ?? 'data/notes.db');
 mkdirSync(dirname(file), { recursive: true });
 
 const sqlite = new Database(file);
