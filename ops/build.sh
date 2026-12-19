@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NOTES_DB=:memory: npm run bundle
-
+export NOTES_DB=:memory:
 unit="$HOME/.config/systemd/user/notes-altura.socket"
 if [[ ! "$unit" -ef ops/notes-altura.socket ]]; then
-  exit 0
+  exec npm run bundle
 fi
+
+exec 9>node_modules/.notes-build.lock
+flock -n 9
+npm run bundle
 
 umask 077
 root="$HOME/.local/share/notes-altura"

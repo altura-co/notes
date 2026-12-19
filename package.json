@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n server,web \"tsx watch server/index.ts\" \"vite --host 127.0.0.1\"",
-    "build": "flock -n node_modules/.notes-build.lock bash ops/build.sh",
+    "build": "bash ops/build.sh",
     "bundle": "vite build && tsc -b",
     "lint": "oxlint",
     "preview": "vite preview",
