@@ -44,11 +44,16 @@ export const fateServer = createFateServer({
   context: (): AppContext => ({}),
   mutations: {
     'note.create': {
-      input: z.object({ content: content.refine((value) => value.trim().length > 0, 'Note is empty.') }),
-      resolve: async (options: MutationOptions<{ content: string }>) => {
+      input: z.object({
+        content: content.refine((value) => value.trim().length > 0, 'Note is empty.'),
+        createKey: z.string().min(1).max(64),
+      }),
+      resolve: async (options: MutationOptions<{ content: string; createKey: string }>) => {
+        const { content, createKey } = options.input;
         const [created] = db
           .insert(note)
-          .values({ content: options.input.content })
+          .values({ content, createKey })
+          .onConflictDoUpdate({ set: { content, updatedAt: new Date() }, target: note.createKey })
           .returning({ id: note.id })
           .all();
 
