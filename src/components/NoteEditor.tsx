@@ -1,8 +1,8 @@
 import { CopyIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import { MarkdownEditor } from '@/components/MarkdownEditor';
 import { SaveStatus } from '@/components/SaveStatus';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAutosave, type Sheet } from '@/hooks/useAutosave';
 
@@ -46,12 +46,11 @@ export function NoteEditor(sheet: Sheet) {
         {id && <NoteId id={id} />}
         <SaveStatus status={status} />
       </div>
-      <Textarea
-        aria-label="Note"
+      <MarkdownEditor
         autoFocus
-        className="field-sizing-content grow resize-none rounded-none border-0 bg-transparent px-0 text-base/7 focus-visible:ring-0 md:text-lg/8 dark:bg-transparent"
+        className="grow"
         onBlur={flush}
-        onChange={({ currentTarget }) => edit(currentTarget.value)}
+        onChange={edit}
         placeholder="Start typing…"
         value={content}
       />

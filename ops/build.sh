@@ -2,12 +2,24 @@
 set -euo pipefail
 
 export NOTES_DB=:memory:
-unit="$HOME/.config/systemd/user/notes-altura.socket"
-if [[ ! "$unit" -ef ops/notes-altura.socket ]]; then
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+if ! command -v systemctl >/dev/null 2>&1 || ! systemctl --user show-environment >/dev/null 2>&1; then
   exec npm run bundle
 fi
 
-exec 9>node_modules/.notes-build.lock
+systemd_dir="$HOME/.config/systemd/user"
+socket="$systemd_dir/notes-altura.socket"
+service="$systemd_dir/notes-altura.service"
+if [[ ! "$socket" -ef "$repo/ops/notes-altura.socket" || ! "$service" -ef "$repo/ops/notes-altura.service" ]]; then
+  mkdir -p "$systemd_dir"
+  ln -sfn "$repo/ops/notes-altura.socket" "$socket"
+  ln -sfn "$repo/ops/notes-altura.service" "$service"
+  systemctl --user daemon-reload
+  systemctl --user enable notes-altura.socket
+  systemctl --user restart notes-altura.socket
+fi
+
+exec 9>"$repo/node_modules/.notes-build.lock"
 flock -n 9
 npm run bundle
 

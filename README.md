@@ -18,20 +18,16 @@ Local runs use `data/dev.db` (SQLite). Set `NOTES_DB` to override it, `PORT` and
 
 A systemd user socket listens on `127.0.0.1:4401` across restarts. Open http://127.0.0.1:4401/new on the same machine. The app has no authentication. Anyone who can reach it can read or delete notes.
 
-`npm run build` publishes only from the checkout linked below. It builds and type-checks before switching `~/.local/share/notes-altura/current` to a snapshot of the app and dependencies. It restarts the service, checks `/new` and a fate read, then removes the previous release. Startup failure switches back to the previous code, not the database. Keep migrations backwards compatible and back up `~/.local/share/notes-altura/notes.db` before schema changes.
+`npm run build` publishes from the current checkout. On a systemd host it relinks `~/.config/systemd/user/notes-altura.{service,socket}` to this checkout when they point elsewhere, reloads systemd, and enables the socket. It builds and type-checks before switching `~/.local/share/notes-altura/current` to a snapshot of the app and dependencies. It restarts the service, checks `/new` and a fate read, then removes the previous release. Startup failure switches back to the previous code, not the database. Keep migrations backwards compatible and back up `~/.local/share/notes-altura/notes.db` before schema changes.
 
-Only the linked checkout needs `flock` from [util-linux](https://github.com/util-linux/util-linux) to prevent overlapping deployments. Local builds on macOS don't need it. Use `npm run bundle` to build without publishing even on the linked checkout.
+Only deployments on the systemd host need `flock` from [util-linux](https://github.com/util-linux/util-linux) to prevent overlapping deployments. Local builds on macOS don't need it. Use `npm run bundle` to build without publishing even on the service host.
 
 One-time setup requires Node 24 at `~/.local/bin/node`, a free loopback port 4401, `jq` and `curl`. Enable user lingering if the service should run while you're logged out.
 
 ```sh
-mkdir -p ~/.config/systemd/user
-ln -s "$PWD"/ops/notes-altura.{service,socket} ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now notes-altura.socket
 npm run build
 ```
 
-Check with `systemctl --user status notes-altura.{socket,service}` or `journalctl --user -u notes-altura.service`. Relink the units if you move this checkout.
+Check with `systemctl --user status notes-altura.{socket,service}` or `journalctl --user -u notes-altura.service`. Moving the checkout needs no manual relink; the next build updates the units.
 
 Data goes through [fate](https://fate.technology) over its native HTTP protocol: `server/views.ts` declares what a note exposes, `server/fate.ts` holds the three mutations, and `src/views.ts` is what each screen selects.
