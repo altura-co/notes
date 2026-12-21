@@ -33,6 +33,11 @@ cp -a --reflink=auto dist server package.json "$release/"
 mkdir "$release/node_modules"
 cp -a --reflink=auto node_modules/* "$release/node_modules/"
 
+if ! (cd "$release" && node --input-type=module -e "await import('./server/views.ts')") >/dev/null; then
+  echo 'Release server failed to load its modules.' >&2
+  exit 1
+fi
+
 activate() {
   ln -sfn "$1" "$root/next"
   mv -Tf "$root/next" "$root/current"

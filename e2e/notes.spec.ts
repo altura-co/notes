@@ -296,3 +296,22 @@ test('hovering a link offers opening it in a new tab', async ({ page }) => {
   await expect(tooltip).toHaveAttribute('href', url);
   await expect(tooltip).toHaveAttribute('target', '_blank');
 });
+
+test('notes list strips markdown syntax from titles and excerpts', async ({ page }) => {
+  await page.goto('/new');
+  await sheet(page).pressSequentially(
+    '## Heading with **bold** and [link](https://example.com)\n- first item\n`code` snippet',
+  );
+  await expect(status(page)).toHaveText('Saved');
+
+  await page.goto('/home');
+  const row = page.getByTestId('note-row');
+  await expect(row).toContainText('Heading with bold and link');
+  await expect(row).toContainText('first item');
+  await expect(row).toContainText('code snippet');
+  await expect(row).not.toContainText('##');
+  await expect(row).not.toContainText('**');
+  await expect(row).not.toContainText('[link]');
+  await expect(row).not.toContainText('- first');
+  await expect(row).not.toContainText('`');
+});

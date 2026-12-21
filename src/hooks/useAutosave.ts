@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
+import { deriveNoteSummary } from '../../server/noteSummary.ts';
 import { NoteEditorView } from '@/views';
 
 export type Sheet = {
@@ -16,11 +17,9 @@ async function saveNote(
   fate: Client,
   { content, createKey, id }: { content: string; createKey: string; id: string | undefined },
 ) {
-  const [firstLine = '', ...rest] = content.trim().split('\n');
   const optimistic = {
     content,
-    excerpt: rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 160),
-    title: firstLine.trim().slice(0, 160),
+    ...deriveNoteSummary(content),
     updatedAt: new Date().toISOString(),
   };
 
